@@ -54,12 +54,16 @@ class TestCLI(unittest.TestCase):
                                         "FREEASS_TEST_MARKER": str(marker), "FREEASS_API_KEY": ""}
                     p = subprocess.run(
                         [sys.executable, str(SCRIPT), "--model", "mock", "--work", str(work),
-                         "--api", f"http://127.0.0.1:{server.server_port}/v1", "Read cwd"],
+                         "--api", f"http://127.0.0.1:{server.server_port}/v1", "--no-thinking",
+                         "--metrics", str(tmp / "metrics.json"), "Read cwd"],
                         input=answer, text=True, capture_output=True, timeout=10, env=env,
                     )
                 finally:
                     server.shutdown()
                     thread.join()
+            metrics = json.loads((tmp / "metrics.json").read_text())
+            self.assertEqual(metrics["api_calls"], len(seen))
+            self.assertEqual(seen[0][1]["thinking"], {"type": "disabled"})
             return p, seen, json.loads(marker.read_text()) if marker.exists() else None
 
     def test_roundtrip(self):

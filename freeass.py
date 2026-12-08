@@ -19,14 +19,20 @@ TOOL = {"type": "function", "function": {
 }}
 
 
-def ask(base, key, model, messages):
+def ask(base, key, model, messages, *, no_thinking=False, usage=None):
+    payload = {"model": model, "messages": messages, "tools": [TOOL]}
+    if no_thinking:
+        payload["thinking"] = {"type": "disabled"}  # DeepSeek extension, opt in only.
     req = urllib.request.Request(
         base.rstrip("/") + "/chat/completions",
-        json.dumps({"model": model, "messages": messages, "tools": [TOOL]}).encode(),
+        json.dumps(payload).encode(),
         {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})},
     )
     with urllib.request.urlopen(req, timeout=180) as response:
-        return json.load(response)["choices"][0]["message"]
+        data = json.load(response)
+    if usage is not None:
+        usage.append(data.get("usage") or {})
+    return data["choices"][0]["message"]
 
 
 def visible(text):
@@ -67,7 +73,7 @@ def bash(command, work, image):
                     print(f"Cleanup timed out: check container {name}", file=sys.stderr)
 
 
-def run(args):
+def run(args, usage):
     messages = [
         {"role": "system", "content": "You are FreeAss. You have only Bash, in /work, offline. "
          "Each call starts a fresh shell. Work on the user's local coding task. "
@@ -76,7 +82,7 @@ def run(args):
         {"role": "user", "content": args.task},
     ]
     for _ in range(12):
-        msg = ask(args.api, os.environ.get("FREEASS_API_KEY"), args.model, messages)
+        msg = ask(args.api, os.environ.get("FREEASS_API_KEY"), args.model, messages, no_thinking=args.no_thinking, usage=usage)
         calls = msg.get("tool_calls") or []
         if msg.get("content"):
             print(visible(msg["content"]))
@@ -110,6 +116,8 @@ def main():
     p.add_argument("--api", default=os.environ.get("FREEASS_API", "http://127.0.0.1:8000/v1"))
     p.add_argument("--model", default=os.environ.get("FREEASS_MODEL"))
     p.add_argument("--image", default="bash:5.2")
+    p.add_argument("--no-thinking", action="store_true", help="send DeepSeek thinking=disabled")
+    p.add_argument("--metrics", type=Path, help="write JSON with per-call API usage and wall time")
     p.add_argument("--work", required=True, type=lambda s: Path(s).resolve())
     p.add_argument("task")
     args = p.parse_args()
@@ -119,14 +127,25 @@ def main():
         p.error("requires Docker on Linux, macOS, or WSL2")
     if not args.work.is_dir() or args.work in {Path.home().resolve(), Path("/")} or any(c in str(args.work) for c in (",", "\n")):
         p.error("--work must point to a dedicated scratch directory or disposable project copy")
+    usage = []
+    began = time.monotonic()
     try:
-        return run(args)
+        return run(args, usage)
     except KeyboardInterrupt:
         print("\nInterrupted.", file=sys.stderr)
         return 130
     except (OSError, EOFError, ValueError, KeyError) as e:
         print(f"FreeAss: {visible(str(e))}", file=sys.stderr)
         return 1
+    finally:
+        if args.metrics:
+            try:
+                args.metrics.write_text(json.dumps({
+                    "model": args.model, "seconds": round(time.monotonic() - began, 3),
+                    "api_calls": len(usage), "usage": usage,
+                }, indent=2) + "\n", encoding="utf-8")
+            except OSError as e:
+                print(f"Could not write metrics: {visible(str(e))}", file=sys.stderr)
 
 
 if __name__ == "__main__":

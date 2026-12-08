@@ -1,35 +1,48 @@
-# FreeAss
+# FreeAss — a Bash-only terminal coding agent
 
-<img src="brand/freeass.svg" width="120" alt="FreeAss: mocha terminal icon">
+<img src="brand/freeass.svg" width="104" alt="FreeAss: mocha terminal icon">
 
-Микрослоп дал модели свободную руку. Мы пошли с другого конца.
+**One terminal. One Bash tool. That's it.**
 
-**Один терминал. Один инструмент: `bash(command)`. Всё.**
+Microsoft gave the model a free hand. We went the other way.
 
-Нет MCP, браузера, субагентов, отдельной памяти, авто-компакции и Python-зависимостей. Модель может осмотреть и исправить рабочую копию, затем запустить доступные в образе тесты.
+FreeAss is a small Python CLI for an LLM to inspect and edit a disposable working copy. It talks to an OpenAI-compatible API and offers one tool: `bash(command)`. No MCP, browser, subagents, managed memory, or third-party Python packages. Bash runs in Docker, not directly on the host.
 
-## Запуск
+[Русский README](README.ru.md) · [Benchmark methods and raw data](bench/README.md) · [Security notes](SECURITY.md)
 
-Нужны Python 3.10+, Docker (Linux/macOS или Windows через WSL2) и OpenAI-совместимый Chat Completions API с поддержкой `tool_calls`. Например, локальный сервер модели, если он умеет такие вызовы.
+## Quick start
+
+Use Python 3.10+, Docker (Linux, macOS, or Windows via WSL2), and a Chat Completions endpoint with tool calling. Run from the repository directory.
 
 ```bash
 docker pull bash:5.2
 mkdir -p ./try-freeass
 printf 'hello\n' > ./try-freeass/input.txt
-python3 freeass.py --model ИМЯ_МОДЕЛИ --work ./try-freeass \
-  'Через Bash прочитай input.txt и сделай copy.txt с тем же текстом'
+python3 freeass.py --model YOUR_MODEL --work ./try-freeass \
+  'Use Bash to copy input.txt to copy.txt, then check they match.'
 ```
 
-По умолчанию API на `http://127.0.0.1:8000/v1`. Можно задать `--api` и, при необходимости, `FREEASS_API_KEY` в окружении. Для тестов на Python укажи предустановленный образ с Bash и Python через `--image`, например `python:3.12-slim`.
+The default endpoint is `http://127.0.0.1:8000/v1`. Set `FREEASS_API_KEY` privately if your endpoint requires one. For DeepSeek Flash, pass `--api https://api.deepseek.com --model deepseek-flash --no-thinking`. Add `--metrics ./run-metrics.json` to capture API usage and wall time without prompts, responses, or keys.
 
-Каждую команду подтверждаешь в терминале. Команда запускается в одноразовом контейнере без сети; постоянными остаются только изменения в явно смонтированной папке. Используй копию репозитория без секретов: агент может менять файлы в этой папке, а вывод команд получает выбранный API. Контейнер — дополнительная граница, не повод запускать неизвестный код на ценной машине.
+Review each command before approving. The container has no network and only mounts the working copy; tool output can still be sent to your model provider. Use a disposable copy with no secrets. For Python projects, use a pre-pulled image such as `python:3.12-slim` with `--image`.
 
-`python3 -m unittest -v` проверяет CLI с локальным имитатором API и Docker. Живой сервер и Docker нужны для реального прогона.
+## DeepSeek Flash coding pilot
 
-## Бенчмарки
+![FreeAss pilot: 4 of 4 local tasks; 19 of 19 checks; 557 API tokens and 4.44 seconds per task](brand/freeass-pilot-hero.jpg)
 
-![DeepSeek Flash pilot: 4/4 tasks, 557 tokens and 4.44 seconds per task](brand/freeass-pilot-hero.jpg)
+Four local Python tasks, one Bash patch proposal per task, then manual review and independent grading. **4/4 passed, 19/19 checks; 557 tokens and 4.44s of API time per task on average.** This is a one-shot pilot, not a full agent run. [Raw results](bench/pilot-results.json) · [Separate live Bash smoke test](brand/freeass-smoke-hero.jpg).
 
-В однопроходном пилоте DeepSeek Flash предложил четыре Bash-правки. Проверенный вручную код прошёл 19 из 19 проверок. В среднем 557 токенов и 4,44 с по API на задачу. Это не полный прогон CLI и не сравнение с Freehand. [Сырые результаты](bench/pilot-results.json).
+### Published Freehand reference
 
-[Методика и четыре воспроизводимые задачи](bench/README.md). [График дымового теста](brand/freeass-smoke-hero.jpg): DeepSeek Flash → Bash → DeepSeek Flash, один прогон, не сравнение с Freehand.
+![FreeAss pilot next to Freehand published reference; different tasks and scoring](brand/freeass-freehand-context.jpg)
+
+[Microsoft reports](https://github.com/microsoft/FreeHand#benchmarks) **23.8% with Freehand** on Terminal-Bench 4 using DeepSeek V4.1 Flash. Its numbers come from a different task set, scoring protocol and runner. Our four tasks are not Terminal-Bench tasks. We did not rerun Freehand, and these results do not establish which harness is better.
+
+## Tests
+
+```bash
+python3 -m unittest -v
+python3 -m unittest discover -s bench -v
+```
+
+The CLI tests use local mocks. The benchmark tests validate fixtures and the format for paired results. None of these commands requires an API key.
