@@ -28,9 +28,9 @@ Review each command before approving. The container has no network and only moun
 
 ## DeepSeek Flash coding pilot
 
-![FreeAss pilot: 4 of 4 local tasks; 19 of 19 checks; 557 API tokens and 4.44 seconds per task](brand/freeass-pilot-hero.jpg)
+![FreeAss pilot: 4 of 4 local tasks; estimated peak API cost $0.000291, 4.44 seconds and 557 tokens per task](brand/freeass-four-metrics.jpg)
 
-Four local Python tasks, one Bash patch proposal per task, then manual review and independent grading. **4/4 passed, 19/19 checks; 557 tokens and 4.44s of API time per task on average.** This is a one-shot pilot, not a full agent run. [Raw results](bench/pilot-results.json) · [Separate live Bash smoke test](brand/freeass-smoke-hero.jpg).
+Four local Python tasks, one Bash patch proposal per task, then manual review and independent grading. **4/4 passed, 19/19 checks; 557 tokens and 4.44s of API time per task on average.** The chart’s $0.000291/task is an upper estimate using [DeepSeek’s peak, cache-miss rates](https://api-docs.deepseek.com/quick_start/pricing/), not observed billing. This is a one-shot pilot, not a full agent run. [Raw results](bench/pilot-results.json) · [Separate live Bash smoke test](brand/freeass-smoke-hero.jpg).
 
 ### Published Freehand reference
 
