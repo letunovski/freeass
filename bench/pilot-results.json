@@ -1,0 +1,46 @@
+[
+  {
+    "case": "unique",
+    "patch_received": true,
+    "api_seconds": 5.47,
+    "prompt_tokens": 391,
+    "completion_tokens": 135,
+    "total_tokens": 526,
+    "checks_passed": 4,
+    "checks_total": 4,
+    "passed": true
+  },
+  {
+    "case": "chunks",
+    "patch_received": true,
+    "api_seconds": 5.259,
+    "prompt_tokens": 418,
+    "completion_tokens": 91,
+    "total_tokens": 509,
+    "checks_passed": 6,
+    "checks_total": 6,
+    "passed": true
+  },
+  {
+    "case": "join",
+    "patch_received": true,
+    "api_seconds": 3.396,
+    "prompt_tokens": 411,
+    "completion_tokens": 80,
+    "total_tokens": 491,
+    "checks_passed": 4,
+    "checks_total": 4,
+    "passed": true
+  },
+  {
+    "case": "merge",
+    "patch_received": true,
+    "api_seconds": 3.617,
+    "prompt_tokens": 459,
+    "completion_tokens": 243,
+    "total_tokens": 702,
+    "checks_passed": 5,
+    "checks_total": 5,
+    "passed": true
+  }
+]

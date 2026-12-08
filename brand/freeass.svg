@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">FreeAss: mocha cheeks with terminal cursor</title>
+<defs><linearGradient id="mocha" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#DDB193"/><stop offset="45%" stop-color="#A46A49"/><stop offset="100%" stop-color="#613923"/></linearGradient></defs>
+<path d="M256 169 C222 108 143 96 98 132 C50 170 49 240 72 292 C97 350 193 399 256 327 C319 399 415 350 440 292 C463 240 462 170 414 132 C369 96 290 108 256 169Z" fill="url(#mocha)"/>
+<path d="M256 170 C269 199 265 223 249 245" fill="none" stroke="#603822" stroke-linecap="round" stroke-width="9" opacity=".66"/>
+<path d="M291 252 L309 267 L291 282 M320 283 H342" fill="none" stroke="#FFF1DA" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
